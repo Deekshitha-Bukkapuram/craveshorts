@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Profile & Cravings - CraveShorts</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .profile-page {
+      height: calc(100dvh - 56px);
+      overflow-y: auto;
+      padding: 20px 14px;
+    }
+    .profile-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .avatar-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--ig-gradient); box-shadow: 0 4px 15px rgba(220, 39, 67, 0.45);
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .profile-bio {
+      font-size: 13px;
+      color: #aaa;
+      margin: 6px 0 12px;
+    }
+    .auth-action-btn {
+      background: #222;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .profile-tabs {
+      display: flex;
+      border-bottom: 1px solid #333;
+      margin-bottom: 12px;
+    }
+    .p-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #888;
+      padding: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .p-tab.active {
+      color: #ff5722;
+      border-bottom: 2px solid #ff5722;
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .grid-item {
+      aspect-ratio: 9 / 16;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+    .grid-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .grid-caption {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      font-size: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 2px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="profile-page">
+      <div class="profile-header">
+        <div class="avatar-circle" id="avatarLetter">F</div>
+        <h3 id="profileName">@guest_chef</h3>
+        <p class="profile-bio" id="profileBio">Loading profile...</p>
+        <button class="auth-action-btn" id="authBtn">Log In / Sign Up</button>
+      </div>
+
+      <div class="profile-tabs">
+        <button class="p-tab active" id="myShortsTab">My Shorts</button>
+        <button class="p-tab" id="savedTab">Saved Cravings</button>
+      </div>
+
+      <div class="video-grid" id="videoGrid"></div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
+      <a href="/profile.html" class="nav-item active">Cravings</a>
+    </nav>
+  </div>
+
+  <script>
+    const userId = localStorage.getItem('userId');
+    const authBtn = document.getElementById('authBtn');
+    const videoGrid = document.getElementById('videoGrid');
+    const myShortsTab = document.getElementById('myShortsTab');
+    const savedTab = document.getElementById('savedTab');
+
+    let profileData = { myVideos: [], savedVideos: [] };
+
+    if (userId) {
+      authBtn.textContent = 'Log Out';
+      authBtn.onclick = () => {
+        localStorage.removeItem('userId');
+        localStorage.removeItem('username');
+        window.location.href = '/auth.html';
+      };
+    } else {
+      authBtn.onclick = () => (window.location.href = '/auth.html');
+    }
+
+    function renderGrid(list) {
+      if (!list || !list.length) {
+        videoGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888;padding:30px;">No videos here yet.</p>';
+        return;
+      }
+      videoGrid.innerHTML = list
+        .map(
+          (v) => `
+          <div class="grid-item">
+            <video src="/stream/${v.filename}" muted preload="metadata"></video>
+            <div class="grid-caption">${v.caption}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    async function loadProfile() {
+      const targetId = userId || 'guest_user_1';
+      const res = await fetch(`/api/users/${targetId}/profile`);
+      profileData = await res.json();
+
+      document.getElementById('profileName').textContent = `@${profileData.username}`;
+      document.getElementById('avatarLetter').textContent = profileData.username[0].toUpperCase();
+      document.getElementById('profileBio').textContent = profileData.bio;
+      renderGrid(profileData.myVideos);
+    }
+
+    myShortsTab.addEventListener('click', () => {
+      myShortsTab.classList.add('active');
+      savedTab.classList.remove('active');
+      renderGrid(profileData.myVideos);
+    });
+
+    savedTab.addEventListener('click', () => {
+      savedTab.classList.add('active');
+      myShortsTab.classList.remove('active');
+      renderGrid(profileData.savedVideos);
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Explore Trending - CraveShorts</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .explore-page { height: calc(100dvh - 56px); overflow-y: auto; padding: 12px 8px; }
+    .explore-title { font-size: 17px; font-weight: 800; margin: 4px 6px 12px; background: var(--ig-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .exp-card { aspect-ratio: 9 / 16; position: relative; border-radius: 8px; overflow: hidden; background: #000; cursor: pointer; }
+    .exp-card video { width: 100%; height: 100%; object-fit: cover; }
+    .exp-likes { position: absolute; bottom: 6px; left: 6px; font-size: 11px; font-weight: 700; text-shadow: 0 1px 4px #000; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="explore-page">
+      <div class="explore-title">🔥 Trending Cravings</div>
+      <div class="explore-grid" id="exploreGrid"></div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/explore.html" class="nav-item active">Explore</a>
+      <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
+      <a href="/messages.html" class="nav-item">DMs</a>
+      <a href="/profile.html" class="nav-item">Profile</a>
+    </nav>
+  </div>
+
+  <script>
+    async function loadExplore() {
+      const res = await fetch('/api/explore');
+      const videos = await res.json();
+      const grid = document.getElementById('exploreGrid');
+
+      if (!videos.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888;padding:40px;">No trending shorts yet!</p>';
+        return;
+      }
+
+      grid.innerHTML = videos
+        .map(
+          (v) => `
+          <div class="exp-card" onclick="window.location.href='/index.html'">
+            <video src="/stream/${v.filename}" muted preload="metadata"></video>
+            <div class="exp-likes">❤️ ${v.likeCount || 0}</div>
+          </div>`
+        )
+        .join('');
+    }
+    loadExplore();
+  </script>
+</body>
+</html>

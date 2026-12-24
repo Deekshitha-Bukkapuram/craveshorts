@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Post Food Short - CraveShorts</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .upload-container {
+      height: calc(100dvh - 56px);
+      overflow-y: auto;
+      padding: 18px 16px 30px;
+    }
+    .upload-container h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: #bbb;
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: #1c1c1e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+    .preview-box {
+      width: 100%;
+      max-height: 220px;
+      background: #000;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: none;
+    }
+    .rights-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: #aaa;
+      margin: 14px 0;
+    }
+    .rights-check input {
+      width: auto;
+      margin-top: 2px;
+    }
+    .submit-btn {
+      width: 100%;
+      background: #ff5722;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      color: #ff7043;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="upload-container">
+      <h2>Post a Food Short</h2>
+
+      <form id="uploadForm">
+        <div class="form-group">
+          <label>Select Video (.mp4, max 20MB, max 60s)</label>
+          <input type="file" id="videoFile" accept="video/mp4" required />
+          <video id="videoPreview" class="preview-box" controls muted></video>
+        </div>
+
+        <div class="form-group">
+          <label>Caption</label>
+          <input type="text" id="caption" placeholder="Crispy masala dosa at its finest!" required />
+        </div>
+
+        <div class="form-group">
+          <label>Food Category</label>
+          <select id="category">
+            <option value="Street Food">Street Food</option>
+            <option value="Recipes">Recipes</option>
+            <option value="Desserts">Desserts</option>
+            <option value="Spicy">Spicy</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Location (Optional)</label>
+          <input type="text" id="location" placeholder="e.g., Tadpatri / Trichy / Hyderabad" />
+        </div>
+
+        <div class="form-group">
+          <label>Price Tag (Optional)</label>
+          <input type="text" id="priceTag" placeholder="e.g., ₹80 per plate" />
+        </div>
+
+<div class="form-group">
+  <label>Order Link / Creator Tip UPI Link (Optional)</label>
+  <input type="url" id="actionLink" placeholder="https://... (Swiggy, Zomato, or Tip Link)" />
+</div>
+
+        <div class="form-group">
+          <label>Ingredients (Optional - one per line)</label>
+          <textarea id="ingredients" placeholder="2 cups rice batter&#10;1 tsp ghee&#10;Potato masala"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Cooking Steps (Optional - one per line)</label>
+          <textarea id="steps" placeholder="Heat the tawa on medium flame&#10;Spread batter evenly&#10;Add ghee and fold"></textarea>
+        </div>
+
+        <label class="rights-check">
+          <input type="checkbox" id="rightsCheck" required />
+          <span>I confirm I filmed this video myself or own the rights to the video and audio.</span>
+        </label>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Upload Food Short</button>
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/upload.html" class="nav-item upload-btn active">+ Post</a>
+      <a href="/profile.html" class="nav-item">Cravings</a>
+    </nav>
+  </div>
+
+  <script src="/js/upload.js"></script>
+</body>
+</html>
+<div class="form-group">
+  <label>Interactive Poll Question (Optional)</label>
+  <input type="text" id="pollQuestion" placeholder="e.g., Would you try this spicy challenge?" />
+  <div style="display:flex; gap:8px; margin-top:6px;">
+    <input type="text" id="pollOptionA" placeholder="Option 1 (e.g., Yes 🔥)" />
+    <input type="text" id="pollOptionB" placeholder="Option 2 (e.g., Too Spicy 🥵)" />
+  </div>
+</div>
+poll: document.getElementById('pollQuestion').value.trim()
+  ? {
+      question: document.getElementById('pollQuestion').value.trim(),
+      optionA: document.getElementById('pollOptionA').value.trim() || 'Yes',
+      optionB: document.getElementById('pollOptionB').value.trim() || 'No',
+      votesA: 0,
+      votesB: 0
+    }
+  : null,

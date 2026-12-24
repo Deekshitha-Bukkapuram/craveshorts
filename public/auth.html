@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Login / Signup - CraveShorts</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-box {
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: calc(100dvh - 56px);
+    }
+    .auth-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ff5722;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      background: #222;
+      border: none;
+      color: #aaa;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #ff5722;
+      color: #fff;
+    }
+    .auth-input {
+      width: 100%;
+      background: #1c1c1e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 12px;
+      color: #fff;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .auth-submit {
+      width: 100%;
+      background: #ff5722;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .auth-msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #ff7043;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="auth-box">
+      <h2>CraveShorts</h2>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab">Log In</button>
+        <button class="auth-tab" id="signupTab">Sign Up</button>
+      </div>
+
+      <form id="authForm">
+        <input type="text" id="username" class="auth-input" placeholder="Username" required />
+        <input type="password" id="password" class="auth-input" placeholder="Password" required />
+        <input type="text" id="bio" class="auth-input" placeholder="Short bio (e.g., Street food explorer)" style="display:none;" />
+        <button type="submit" class="auth-submit" id="submitBtn">Log In</button>
+      </form>
+      <div class="auth-msg" id="authMsg"></div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
+      <a href="/profile.html" class="nav-item active">Cravings</a>
+    </nav>
+  </div>
+
+  <script>
+    let mode = 'login';
+    const loginTab = document.getElementById('loginTab');
+    const signupTab = document.getElementById('signupTab');
+    const bioInput = document.getElementById('bio');
+    const submitBtn = document.getElementById('submitBtn');
+    const authMsg = document.getElementById('authMsg');
+
+    loginTab.addEventListener('click', () => {
+      mode = 'login';
+      loginTab.classList.add('active');
+      signupTab.classList.remove('active');
+      bioInput.style.display = 'none';
+      submitBtn.textContent = 'Log In';
+    });
+
+    signupTab.addEventListener('click', () => {
+      mode = 'signup';
+      signupTab.classList.add('active');
+      loginTab.classList.remove('active');
+      bioInput.style.display = 'block';
+      submitBtn.textContent = 'Create Account';
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authMsg.textContent = 'Please wait...';
+      const payload = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        bio: bioInput.value.trim()
+      };
+
+      const endpoint = mode === 'login' ? '/api/login' : '/api/signup';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        authMsg.textContent = data.error || 'Authentication failed';
+        return;
+      }
+
+      localStorage.setItem('userId', data.userId);
+      localStorage.setItem('username', data.username);
+      window.location.href = '/profile.html';
+    });
+  </script>
+</body>
+</html>
