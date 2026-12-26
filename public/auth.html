@@ -76,7 +76,8 @@
       </div>
 
       <form id="authForm">
-        <input type="text" id="username" class="auth-input" placeholder="Username" required />
+        <input type="text" id="username" class="auth-input" placeholder="Username" style="display:none;" />
+        <input type="text" id="email" class="auth-input" placeholder="Email or Username" required />
         <input type="password" id="password" class="auth-input" placeholder="Password" required />
         <input type="text" id="bio" class="auth-input" placeholder="Short bio (e.g., Street food explorer)" style="display:none;" />
         <button type="submit" class="auth-submit" id="submitBtn">Log In</button>
@@ -90,11 +91,12 @@
       <a href="/profile.html" class="nav-item active">Cravings</a>
     </nav>
   </div>
-
   <script>
     let mode = 'login';
     const loginTab = document.getElementById('loginTab');
     const signupTab = document.getElementById('signupTab');
+    const usernameInput = document.getElementById('username');
+    const emailInput = document.getElementById('email');
     const bioInput = document.getElementById('bio');
     const submitBtn = document.getElementById('submitBtn');
     const authMsg = document.getElementById('authMsg');
@@ -103,6 +105,9 @@
       mode = 'login';
       loginTab.classList.add('active');
       signupTab.classList.remove('active');
+      usernameInput.style.display = 'none';
+      usernameInput.required = false;
+      emailInput.placeholder = 'Email or Username';
       bioInput.style.display = 'none';
       submitBtn.textContent = 'Log In';
     });
@@ -111,6 +116,9 @@
       mode = 'signup';
       signupTab.classList.add('active');
       loginTab.classList.remove('active');
+      usernameInput.style.display = 'block';
+      usernameInput.required = true;
+      emailInput.placeholder = 'Email address';
       bioInput.style.display = 'block';
       submitBtn.textContent = 'Create Account';
     });
@@ -119,27 +127,32 @@
       e.preventDefault();
       authMsg.textContent = 'Please wait...';
       const payload = {
-        username: document.getElementById('username').value.trim(),
+        username: usernameInput.value.trim(),
+        email: emailInput.value.trim(),
         password: document.getElementById('password').value,
         bio: bioInput.value.trim()
       };
 
-      const endpoint = mode === 'login' ? '/api/login' : '/api/signup';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
+      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
 
-      if (!res.ok) {
-        authMsg.textContent = data.error || 'Authentication failed';
-        return;
+        if (!res.ok) {
+          authMsg.textContent = data.error || 'Authentication failed';
+          return;
+        }
+
+        localStorage.setItem('userId', data.userId);
+        localStorage.setItem('username', data.username);
+        window.location.href = '/profile.html';
+      } catch (err) {
+        authMsg.textContent = 'Network error. Please try again.';
       }
-
-      localStorage.setItem('userId', data.userId);
-      localStorage.setItem('username', data.username);
-      window.location.href = '/profile.html';
     });
   </script>
 </body>

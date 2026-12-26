@@ -52,11 +52,17 @@ app.post('/api/auth/signup', async (req, res) => {
 // 2. LOG IN
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, username, password } = req.body;
+    const identifier = (email || username || '').trim();
     const db = getDB();
-    const user = await db.collection('users').findOne({ email: (email || '').trim().toLowerCase() });
+    const user = await db.collection('users').findOne({
+      $or: [
+        { email: identifier.toLowerCase() },
+        { username: identifier }
+      ]
+    });
     if (!user || !verifyPassword(password, user.passwordHash)) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Invalid username/email or password' });
     }
     res.json({ userId: user._id.toString(), username: user.username });
   } catch (err) {
@@ -1241,5 +1247,5 @@ app.post('/api/users/block', async (req, res) => {
 });
 
 connectDB().then(() => {
-  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+  app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
 });
