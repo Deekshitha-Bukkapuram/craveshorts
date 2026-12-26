@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Creator Profile - CraveShorts</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .profile-page {
+      height: calc(100dvh - 56px);
+      overflow-y: auto;
+      padding: 16px 14px;
+    }
+    .top-nav-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .profile-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .avatar-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--ig-gradient);
+      box-shadow: 0 4px 15px rgba(220, 39, 67, 0.45);
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      overflow: hidden;
+      border: 2px solid #fff;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .joined-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .recent-badge {
+      background: rgba(245, 133, 41, 0.18);
+      border: 1px solid #f58529;
+      color: #ffd180;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .stats-row strong {
+      display: block;
+      font-size: 16px;
+      color: #fff;
+    }
+    .stats-row span {
+      color: #8e8e93;
+      font-size: 11px;
+    }
+    .profile-bio {
+      font-size: 13px;
+      color: #d1d1d6;
+      margin: 6px 0 14px;
+      padding: 0 16px;
+    }
+    .creator-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .follow-btn {
+      background: var(--ig-gradient);
+      border: none;
+      color: #fff;
+      padding: 8px 22px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .follow-btn.following {
+      background: #222;
+      border: 1px solid #444;
+    }
+    .msg-btn {
+      background: #222;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .section-divider {
+      border-top: 1px solid #2c2c30;
+      padding-top: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f58529;
+      text-align: center;
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .grid-item {
+      aspect-ratio: 9 / 16;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+    .grid-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .grid-caption {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      font-size: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 2px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="profile-page">
+      <div class="top-nav-row">
+        <a href="/index.html" class="back-btn">← Back to Feed</a>
+      </div>
+
+      <div class="profile-header">
+        <div class="avatar-circle" id="avatarCircle">C</div>
+        <h3 id="creatorName">@creator</h3>
+
+        <div class="joined-row">
+          <span id="joinedDate">📅 Joined recently</span>
+          <span class="recent-badge hidden" id="recentBadge">🆕 Recently Added Profile</span>
+        </div>
+
+        <div class="stats-row">
+          <div><strong id="shortsCount">0</strong><span>Shorts</span></div>
+          <div><strong id="followersCount">0</strong><span>Followers</span></div>
+          <div><strong id="followingCount">0</strong><span>Following</span></div>
+        </div>
+
+        <p class="profile-bio" id="creatorBio">Loading creator...</p>
+
+        <div class="creator-actions">
+          <button class="follow-btn" id="followBtn">Follow</button>
+          <a href="/messages.html" class="msg-btn" id="msgBtn">Message</a>
+        </div>
+      </div>
+
+      <div class="section-divider">🎬 Food Shorts</div>
+      <div class="video-grid" id="videoGrid"></div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/explore.html" class="nav-item">Explore</a>
+      <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
+      <a href="/messages.html" class="nav-item">Inbox</a>
+      <a href="/profile.html" class="nav-item">Profile</a>
+    </nav>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const targetUsername = params.get('u') || 'chef';
+    const currentUserId = localStorage.getItem('userId');
+    const currentUsername = localStorage.getItem('username');
+
+    const followBtn = document.getElementById('followBtn');
+    const msgBtn = document.getElementById('msgBtn');
+    const videoGrid = document.getElementById('videoGrid');
+    const avatarCircle = document.getElementById('avatarCircle');
+
+    let creatorData = null;
+
+    msgBtn.href = `/messages.html?to=${encodeURIComponent(targetUsername)}`;
+
+    if (currentUsername && currentUsername === targetUsername) {
+      followBtn.style.display = 'none';
+      msgBtn.style.display = 'none';
+    }
+
+    async function loadCreatorProfile() {
+      const url = `/api/creators/${encodeURIComponent(targetUsername)}?viewerId=${encodeURIComponent(currentUserId || '')}`;
+      const res = await fetch(url);
+      creatorData = await res.json();
+
+           const verifiedBadge = creatorData.isVerified
+        ? `<span title="Verified Foodie / Restaurant" style="display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; background:#1da1f2; color:#fff; border-radius:50%; font-size:11px; font-weight:900; margin-left:6px; vertical-align:middle;">✓</span>`
+        : '';
+      document.getElementById('creatorName').innerHTML = `@${creatorData.username}${verifiedBadge}`;
+      document.getElementById('creatorBio').textContent = creatorData.bio;
+      document.getElementById('shortsCount').textContent = creatorData.videos.length;
+      document.getElementById('followersCount').textContent = creatorData.followersCount;
+      document.getElementById('followingCount').textContent = creatorData.followingCount;
+
+      if (creatorData.profilePic) {
+        avatarCircle.innerHTML = `<img src="/stream/${creatorData.profilePic}" alt="${creatorData.username}" />`;
+      } else {
+        avatarCircle.textContent = creatorData.username[0].toUpperCase();
+      }
+
+      if (creatorData.createdAt) {
+        const joined = new Date(creatorData.createdAt);
+        const monthYear = joined.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        document.getElementById('joinedDate').textContent = `📅 Joined ${monthYear}`;
+
+        const daysSinceJoined = (Date.now() - joined.getTime()) / (1000 * 60 * 60 * 24);
+        if (daysSinceJoined <= 30) {
+          document.getElementById('recentBadge').classList.remove('hidden');
+        }
+      }
+
+      if (creatorData.isFollowing) {
+        followBtn.textContent = 'Following ✓';
+        followBtn.classList.add('following');
+      }
+
+      if (!creatorData.videos.length) {
+        videoGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888;padding:30px;">No food shorts posted yet.</p>';
+      } else {
+        videoGrid.innerHTML = creatorData.videos
+          .map(
+            (v) => `
+            <div class="grid-item">
+              <video src="/stream/${v.filename}" muted preload="metadata"></video>
+              <div class="grid-caption">${v.caption}</div>
+            </div>`
+          )
+          .join('');
+      }
+    }
+
+    followBtn.addEventListener('click', async () => {
+      if (!currentUserId) {
+        alert('Please log in to follow creators!');
+        window.location.href = '/auth.html';
+        return;
+      }
+      if (!creatorData || !creatorData.userId) return;
+
+      const res = await fetch(`/api/users/${creatorData.userId}/follow`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ followerId: currentUserId })
+      });
+      const data = await res.json();
+
+      const countEl = document.getElementById('followersCount');
+      let count = parseInt(countEl.textContent, 10);
+
+      if (data.following) {
+        followBtn.textContent = 'Following ✓';
+        followBtn.classList.add('following');
+        countEl.textContent = count + 1;
+      } else {
+        followBtn.textContent = 'Follow';
+        followBtn.classList.remove('following');
+        countEl.textContent = Math.max(0, count - 1);
+      }
+    });
+
+    loadCreatorProfile();
+  </script>
+</body>
+</html>

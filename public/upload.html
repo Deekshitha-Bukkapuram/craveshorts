@@ -15,6 +15,19 @@
       font-size: 18px;
       margin-bottom: 14px;
     }
+    .duet-banner {
+      display: none;
+      background: rgba(245, 133, 41, 0.2);
+      border: 1px solid #f58529;
+      color: #ffd180;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
     .form-group {
       margin-bottom: 14px;
     }
@@ -39,13 +52,83 @@
       resize: vertical;
       min-height: 70px;
     }
-    .preview-box {
-      width: 100%;
-      max-height: 220px;
-      background: #000;
-      border-radius: 10px;
-      margin-top: 8px;
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .studio-box {
       display: none;
+      background: #141418;
+      border: 1px solid #2c2c34;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      max-height: 270px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-stage video {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+    }
+    .live-overlay-badge {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90%;
+      display: none;
+    }
+    .studio-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffd180;
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+    .edit-chip {
+      background: #222228;
+      border: 1px solid #383842;
+      color: #eee;
+      padding: 6px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .edit-chip.active {
+      background: var(--ig-gradient);
+      border-color: transparent;
+      color: #fff;
     }
     .rights-check {
       display: flex;
@@ -61,7 +144,7 @@
     }
     .submit-btn {
       width: 100%;
-      background: #ff5722;
+      background: var(--ig-gradient);
       color: #fff;
       border: none;
       padding: 12px;
@@ -87,42 +170,169 @@
     <main class="upload-container">
       <h2>Post a Food Short</h2>
 
+      <div id="duetBanner" class="duet-banner">
+        <span id="duetBannerText">🎬 Duet Reaction</span>
+        <button type="button" id="clearDuetBtn" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
+      </div>
       <form id="uploadForm">
         <div class="form-group">
           <label>Select Video (.mp4, max 20MB, max 60s)</label>
           <input type="file" id="videoFile" accept="video/mp4" required />
-          <video id="videoPreview" class="preview-box" controls muted></video>
+
+          <!-- REELS VIDEO EDITOR STUDIO -->
+          <div id="studioBox" class="studio-box">
+            <div class="preview-stage">
+              <video id="videoPreview" controls muted playsinline></video>
+              <div id="liveOverlayBadge" class="live-overlay-badge" style="top:16px;"></div>
+            </div>
+
+            <!-- 1. Trim Start & End -->
+            <div class="studio-section-label">✂️ Trim Clip (<span id="trimTimeLabel">0.0s - 0.0s</span>)</div>
+            <div class="two-col">
+              <div>
+                <span style="font-size:11px; color:#aaa;">Start (sec)</span>
+                <input type="range" id="trimStartInput" min="0" max="60" step="0.5" value="0" />
+              </div>
+              <div>
+                <span style="font-size:11px; color:#aaa;">End (sec)</span>
+                <input type="range" id="trimEndInput" min="1" max="60" step="0.5" value="60" />
+              </div>
+            </div>
+
+            <!-- 2. Food Color Filters -->
+            <div class="studio-section-label">🎨 Food Color Filters</div>
+            <div class="chip-row" id="filterChips">
+              <button type="button" class="edit-chip active" data-filter="none">Original</button>
+              <button type="button" class="edit-chip" data-filter="contrast(1.15) saturate(1.4) sepia(0.15)">🔥 Warm & Crispy</button>
+              <button type="button" class="edit-chip" data-filter="saturate(1.6) brightness(1.06)">✨ Vibrant Feast</button>
+              <button type="button" class="edit-chip" data-filter="contrast(1.25) brightness(0.9) saturate(0.85)">🎬 Moody Cafe</button>
+              <button type="button" class="edit-chip" data-filter="sepia(0.32) saturate(1.35) brightness(1.05)">🍯 Golden Hour</button>
+              <button type="button" class="edit-chip" data-filter="grayscale(1) contrast(1.2)">🖤 Classic B&W</button>
+            </div>
+
+            <!-- 3. Speed, Fit & Mute Original Audio -->
+            <div class="studio-section-label">⚡ Speed, Frame & Audio</div>
+            <div class="chip-row" id="speedChips">
+              <button type="button" class="edit-chip" data-speed="0.75">0.75x Slow-Mo</button>
+              <button type="button" class="edit-chip active" data-speed="1">1x Normal</button>
+              <button type="button" class="edit-chip" data-speed="1.5">1.5x Fast</button>
+              <button type="button" class="edit-chip" id="fitToggleBtn">📐 Fill 9:16</button>
+              <button type="button" class="edit-chip" id="muteOrigBtn">🔊 Orig Audio: ON</button>
+            </div>
+
+            <!-- 4. On-Video Text & Food Stickers -->
+            <div class="studio-section-label">Aa On-Video Text & Stickers</div>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="overlayTextInput" placeholder="e.g., ₹60 Crispy Dosa 🔥" style="flex:1; padding:8px 10px; font-size:13px;" />
+              <select id="overlayPosSelect" style="width:105px; padding:8px; font-size:12px;">
+                <option value="top">Top</option>
+                <option value="center">Center</option>
+                <option value="bottom">Bottom</option>
+              </select>
+            </div>
+            <div class="chip-row" id="stickerChips">
+              <button type="button" class="edit-chip sticker-btn" data-sticker="🔥">🔥 Fire</button>
+              <button type="button" class="edit-chip sticker-btn" data-sticker="🤤">🤤 Drool</button>
+              <button type="button" class="edit-chip sticker-btn" data-sticker="🌶️">🌶️ Spicy</button>
+              <button type="button" class="edit-chip sticker-btn" data-sticker="🧀">🧀 Cheesy</button>
+              <button type="button" class="edit-chip sticker-btn" data-sticker="💯">💯 100%</button>
+            </div>
+
+            <!-- 5. Built-In Food Beats & Spotify Link -->
+            <div class="studio-section-label">🎵 Background Beat & 🟢 Spotify Track</div>
+            <div class="chip-row" id="beatChips" style="margin-bottom:8px;">
+              <button type="button" class="edit-chip active" data-beat="none">No Beat</button>
+              <button type="button" class="edit-chip" data-beat="street">🥁 Street Food Groove</button>
+              <button type="button" class="edit-chip" data-beat="lofi">☕ Cafe Lo-Fi</button>
+              <button type="button" class="edit-chip" data-beat="sizzle">🍳 Kitchen Sizzle</button>
+            </div>
+            <input type="url" id="spotifyUrlInput" placeholder="🟢 Optional: Paste Spotify track link (https://spotify.com...)" style="padding:8px 10px; font-size:12.5px;" />
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Caption</label>
-          <input type="text" id="caption" placeholder="Crispy masala dosa at its finest!" required />
+          <label>Caption (use #hashtags & @mentions)</label>
+          <input type="text" id="caption" placeholder="Crispy masala dosa at its finest! #streetfood" required />
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label>Food Category</label>
+            <select id="category">
+              <option value="Street Food">Street Food</option>
+              <option value="Recipes">Recipes</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Spicy">Spicy</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Dietary Type</label>
+            <select id="dietary">
+              <option value="Veg">🟢 Veg</option>
+              <option value="Non-Veg">🔴 Non-Veg</option>
+              <option value="Egg">🟡 Egg</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label>Spice Meter</label>
+            <select id="spiceLevel">
+              <option value="">None / Sweet</option>
+              <option value="🌶️ Mild">🌶️ Mild</option>
+              <option value="🌶️🌶️ Medium">🌶️🌶️ Medium</option>
+              <option value="🔥 Hot">🔥 Hot</option>
+              <option value="🔥🔥🔥 Extra Spicy">🔥🔥🔥 Extra Spicy</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Budget Range</label>
+            <select id="priceRange">
+              <option value="₹">₹ Budget</option>
+              <option value="₹₹">₹₹ Mid-Range</option>
+              <option value="₹₹₹">₹₹₹ Fine Dining</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label>Location / City</label>
+            <input type="text" id="location" placeholder="e.g., Tadpatri, Tirupati" />
+          </div>
+
+          <div class="form-group">
+            <label>Exact Price Tag (Optional)</label>
+            <input type="text" id="priceTag" placeholder="e.g., ₹80 per plate" />
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Food Category</label>
-          <select id="category">
-            <option value="Street Food">Street Food</option>
-            <option value="Recipes">Recipes</option>
-            <option value="Desserts">Desserts</option>
-            <option value="Spicy">Spicy</option>
-          </select>
+          <label>Order Link / Creator Tip Link (Optional)</label>
+          <input type="text" id="actionLink" placeholder="https://... (Swiggy, Zomato, or UPI Tip Link)" />
         </div>
 
         <div class="form-group">
-          <label>Location (Optional)</label>
-          <input type="text" id="location" placeholder="e.g., Tadpatri / Trichy / Hyderabad" />
+          <label>Promo Offer / Coupon Code (Optional)</label>
+          <input type="text" id="promoOffer" placeholder="e.g., Use CRAVE20 for 20% off" />
         </div>
+
+        <label class="rights-check">
+          <input type="checkbox" id="isSponsored" />
+          <span>Pin as Sponsored Restaurant Post</span>
+        </label>
 
         <div class="form-group">
-          <label>Price Tag (Optional)</label>
-          <input type="text" id="priceTag" placeholder="e.g., ₹80 per plate" />
+          <label>Interactive Poll Question (Optional)</label>
+          <input type="text" id="pollQuestion" placeholder="e.g., Would you try this spicy challenge?" />
+          <div class="two-col" style="margin-top:6px;">
+            <input type="text" id="pollOptionA" placeholder="Option 1 (Yes 🔥)" />
+            <input type="text" id="pollOptionB" placeholder="Option 2 (Too Spicy 🥵)" />
+          </div>
         </div>
-
-<div class="form-group">
-  <label>Order Link / Creator Tip UPI Link (Optional)</label>
-  <input type="url" id="actionLink" placeholder="https://... (Swiggy, Zomato, or Tip Link)" />
-</div>
 
         <div class="form-group">
           <label>Ingredients (Optional - one per line)</label>
@@ -147,28 +357,13 @@
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/explore.html" class="nav-item">Explore</a>
       <a href="/upload.html" class="nav-item upload-btn active">+ Post</a>
-      <a href="/profile.html" class="nav-item">Cravings</a>
+      <a href="/messages.html" class="nav-item">Messages</a>
+      <a href="/profile.html" class="nav-item">Profile</a>
     </nav>
   </div>
 
   <script src="/js/upload.js"></script>
 </body>
 </html>
-<div class="form-group">
-  <label>Interactive Poll Question (Optional)</label>
-  <input type="text" id="pollQuestion" placeholder="e.g., Would you try this spicy challenge?" />
-  <div style="display:flex; gap:8px; margin-top:6px;">
-    <input type="text" id="pollOptionA" placeholder="Option 1 (e.g., Yes 🔥)" />
-    <input type="text" id="pollOptionB" placeholder="Option 2 (e.g., Too Spicy 🥵)" />
-  </div>
-</div>
-poll: document.getElementById('pollQuestion').value.trim()
-  ? {
-      question: document.getElementById('pollQuestion').value.trim(),
-      optionA: document.getElementById('pollOptionA').value.trim() || 'Yes',
-      optionB: document.getElementById('pollOptionB').value.trim() || 'No',
-      votesA: 0,
-      votesB: 0
-    }
-  : null,

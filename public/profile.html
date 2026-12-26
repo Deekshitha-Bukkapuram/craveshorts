@@ -15,22 +15,91 @@
       text-align: center;
       margin-bottom: 18px;
     }
-    .avatar-circle {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: var(--ig-gradient); box-shadow: 0 4px 15px rgba(220, 39, 67, 0.45);
+    .avatar-wrapper {
+      position: relative;
+      width: 78px;
+      height: 78px;
       margin: 0 auto 10px;
+      cursor: pointer;
+    }
+    .avatar-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--ig-gradient);
+      box-shadow: 0 4px 15px rgba(220, 39, 67, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 700;
+      overflow: hidden;
+      border: 2px solid #fff;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .camera-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: #161618;
+      border: 1px solid #444;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .joined-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .recent-badge {
+      background: rgba(245, 133, 41, 0.18);
+      border: 1px solid #f58529;
+      color: #ffd180;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .stats-row strong {
+      display: block;
+      font-size: 16px;
+      color: #fff;
+    }
+    .stats-row span {
+      color: #8e8e93;
+      font-size: 11px;
     }
     .profile-bio {
       font-size: 13px;
-      color: #aaa;
+      color: #d1d1d6;
       margin: 6px 0 12px;
+      padding: 0 16px;
+    }
+    .profile-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
     }
     .auth-action-btn {
       background: #222;
@@ -39,25 +108,43 @@
       padding: 6px 14px;
       border-radius: 8px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
     .profile-tabs {
       display: flex;
       border-bottom: 1px solid #333;
       margin-bottom: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .profile-tabs::-webkit-scrollbar {
+      display: none;
     }
     .p-tab {
       flex: 1;
       background: none;
       border: none;
       color: #888;
-      padding: 10px;
-      font-weight: 600;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
     }
     .p-tab.active {
       color: #ff5722;
       border-bottom: 2px solid #ff5722;
+    }
+    .folder-bar {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .folder-bar.active {
+      display: flex;
     }
     .video-grid {
       display: grid;
@@ -70,6 +157,7 @@
       position: relative;
       overflow: hidden;
       border-radius: 6px;
+      cursor: pointer;
     }
     .grid-item video {
       width: 100%;
@@ -82,12 +170,72 @@
       left: 4px;
       right: 4px;
       font-size: 10px;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       padding: 2px 4px;
       border-radius: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .analytics-panel {
+      display: none;
+    }
+    .analytics-panel.active {
+      display: block;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #16161a;
+      border: 1px solid #2a2a30;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: #8e8e93;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      background: var(--ig-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kpi-sub {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+    .analytics-row {
+      background: #141418;
+      border: 1px solid #26262c;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .sponsored-pill {
+      background: rgba(245, 133, 41, 0.2);
+      border: 1px solid #f58529;
+      color: #ffd180;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
     }
   </style>
 </head>
@@ -95,46 +243,145 @@
   <div class="app-shell">
     <main class="profile-page">
       <div class="profile-header">
-        <div class="avatar-circle" id="avatarLetter">F</div>
+        <div class="avatar-wrapper" id="avatarWrapper" title="Tap to change profile photo">
+          <div class="avatar-circle" id="avatarCircle">F</div>
+          <div class="camera-badge">📷</div>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" hidden />
+
         <h3 id="profileName">@guest_chef</h3>
+
+        <div class="joined-row">
+          <span id="joinedDate">📅 Joined recently</span>
+          <span class="recent-badge hidden" id="recentBadge">🆕 Recently Added Profile</span>
+        </div>
+
+        <div class="stats-row">
+          <div><strong id="shortsCount">0</strong><span>Shorts</span></div>
+          <div><strong id="followersCount">0</strong><span>Followers</span></div>
+          <div><strong id="followingCount">0</strong><span>Following</span></div>
+        </div>
+
         <p class="profile-bio" id="profileBio">Loading profile...</p>
-        <button class="auth-action-btn" id="authBtn">Log In / Sign Up</button>
+
+        <div class="profile-actions">
+          <button class="auth-action-btn" id="editBioBtn">Edit Bio</button>
+          <button class="auth-action-btn" id="authBtn">Log In / Sign Up</button>
+          <button class="auth-action-btn" id="deleteAccountBtn" style="border-color:#dc2743; color:#ff8a80;">Delete Account</button>
+        </div>
       </div>
 
       <div class="profile-tabs">
         <button class="p-tab active" id="myShortsTab">My Shorts</button>
         <button class="p-tab" id="savedTab">Saved Cravings</button>
+        <button class="p-tab" id="historyTab">🕒 History</button>
+        <button class="p-tab" id="analyticsTab">📊 Analytics</button>
       </div>
 
+      <div class="folder-bar" id="folderBar"></div>
       <div class="video-grid" id="videoGrid"></div>
+      <div class="analytics-panel" id="analyticsPanel"></div>
     </main>
 
     <nav class="bottom-nav">
       <a href="/index.html" class="nav-item">Feed</a>
+      <a href="/explore.html" class="nav-item">Explore</a>
       <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
-      <a href="/profile.html" class="nav-item active">Cravings</a>
+      <a href="/messages.html" class="nav-item">Messages</a>
+      <a href="/profile.html" class="nav-item active">Profile</a>
     </nav>
   </div>
 
   <script>
-    const userId = localStorage.getItem('userId');
+       const userId = localStorage.getItem('userId');
     const authBtn = document.getElementById('authBtn');
+    const editBioBtn = document.getElementById('editBioBtn');
+    const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+    const avatarWrapper = document.getElementById('avatarWrapper');
+    const avatarInput = document.getElementById('avatarInput');
+    const avatarCircle = document.getElementById('avatarCircle');
     const videoGrid = document.getElementById('videoGrid');
+    const folderBar = document.getElementById('folderBar');
+    const analyticsPanel = document.getElementById('analyticsPanel');
+
     const myShortsTab = document.getElementById('myShortsTab');
     const savedTab = document.getElementById('savedTab');
+    const historyTab = document.getElementById('historyTab');
+    const analyticsTab = document.getElementById('analyticsTab');
 
-    let profileData = { myVideos: [], savedVideos: [] };
+    let profileData = { myVideos: [], savedVideos: [], historyVideos: [], savedFolders: {} };
+    let activeFolder = 'All';
 
-    if (userId) {
+     if (userId) {
       authBtn.textContent = 'Log Out';
       authBtn.onclick = () => {
         localStorage.removeItem('userId');
         localStorage.removeItem('username');
         window.location.href = '/auth.html';
       };
+
+      deleteAccountBtn.onclick = async () => {
+        const sure = confirm('Are you sure you want to permanently delete your profile and all your uploaded food shorts? This cannot be undone.');
+        if (!sure) return;
+
+        const res = await fetch(`/api/users/${userId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.removeItem('userId');
+          localStorage.removeItem('username');
+          alert('Your profile has been deleted.');
+          window.location.href = '/auth.html';
+        } else {
+          alert(data.error || 'Could not delete profile.');
+        }
+      };
     } else {
+      editBioBtn.style.display = 'none';
+      deleteAccountBtn.style.display = 'none';
       authBtn.onclick = () => (window.location.href = '/auth.html');
     }
+
+
+    avatarWrapper.addEventListener('click', () => {
+      if (!userId) {
+        alert('Please log in or sign up to upload your profile photo!');
+        return;
+      }
+      avatarInput.click();
+    });
+
+    avatarInput.addEventListener('change', async () => {
+      const file = avatarInput.files[0];
+      if (!file || !userId) return;
+
+      const res = await fetch(`/api/users/${userId}/avatar`, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type },
+        body: file
+      });
+      const data = await res.json();
+      if (data.profilePic) {
+        avatarCircle.innerHTML = `<img src="/stream/${data.profilePic}" alt="Profile Photo" />`;
+      }
+      avatarInput.value = '';
+    });
+
+    editBioBtn.addEventListener('click', async () => {
+      if (!userId) return;
+      const newBio = prompt('Enter your foodie bio (max 150 chars):', profileData.bio || '');
+      if (newBio === null) return;
+
+      const res = await fetch(`/api/users/${userId}/bio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bio: newBio })
+      });
+      const data = await res.json();
+      if (data.success) {
+        profileData.bio = data.bio;
+        document.getElementById('profileBio').textContent = data.bio || 'No bio yet.';
+      }
+    });
 
     function renderGrid(list) {
       if (!list || !list.length) {
@@ -144,36 +391,168 @@
       videoGrid.innerHTML = list
         .map(
           (v) => `
-          <div class="grid-item">
+          <div class="grid-item" onclick="window.location.href='/index.html?video=${v._id}'">
             <video src="/stream/${v.filename}" muted preload="metadata"></video>
-            <div class="grid-caption">${v.caption}</div>
+            <div class="grid-caption">${v.caption || 'Food Short'}</div>
           </div>`
         )
         .join('');
     }
+
+    function renderSavedWithFolders() {
+      const foldersObj = profileData.savedFolders || {};
+      const folderNames = ['All', ...Object.keys(foldersObj)];
+
+      folderBar.innerHTML = folderNames
+        .map(
+          (name) =>
+            `<button class="pill ${activeFolder === name ? 'active' : ''}" data-folder="${name}">${
+              name === 'All' ? '🔖 All Saved' : `📁 ${name}`
+            }</button>`
+        )
+        .join('');
+
+      folderBar.querySelectorAll('.pill').forEach((btn) => {
+        btn.onclick = () => {
+          activeFolder = btn.dataset.folder;
+          renderSavedWithFolders();
+        };
+      });
+
+      if (activeFolder === 'All') {
+        renderGrid(profileData.savedVideos);
+      } else {
+        const allowedIds = new Set(foldersObj[activeFolder] || []);
+        const filtered = (profileData.savedVideos || []).filter((v) => allowedIds.has(v._id.toString()));
+        renderGrid(filtered);
+      }
+    }
+
+    function renderAnalytics(videos) {
+      const list = videos || [];
+      const totalViews = list.reduce((sum, v) => sum + (v.views || 0), 0);
+      const totalLikes = list.reduce((sum, v) => sum + (v.likes ? v.likes.length : 0), 0);
+      const totalSaves = list.reduce((sum, v) => sum + (v.savesCount || 0), 0);
+      const totalAdClicks = list.reduce((sum, v) => sum + (v.adClicks || 0), 0);
+      const ctr = totalViews > 0 ? ((totalAdClicks / totalViews) * 100).toFixed(1) : '0.0';
+
+      const rowsHtml = list.length
+        ? list
+            .map((v) => {
+              const views = v.views || 0;
+              const likes = v.likes ? v.likes.length : 0;
+              const saves = v.savesCount || 0;
+              const clicks = v.adClicks || 0;
+              const badge = v.isSponsored ? '<span class="sponsored-pill">SPONSORED</span>' : '';
+              return `
+                <div class="analytics-row" onclick="window.location.href='/index.html?video=${v._id}'">
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:13px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                      ${v.caption || 'Untitled Food Short'}${badge}
+                    </div>
+                    <div style="font-size:11px; color:#999; margin-top:4px;">
+                      👁️ ${views} &nbsp;•&nbsp; ❤️ ${likes} &nbsp;•&nbsp; 🔖 ${saves}
+                    </div>
+                  </div>
+                  <div style="text-align:right; flex-shrink:0;">
+                    <div style="font-size:14px; font-weight:800; color:#ffd180;">🛒 ${clicks}</div>
+                    <div style="font-size:10px; color:#888;">Order Clicks</div>
+                  </div>
+                </div>`;
+            })
+            .join('')
+        : '<p style="text-align:center; color:#888; padding:24px;">Upload your first food short to see performance analytics!</p>';
+
+      analyticsPanel.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">👁️ TOTAL VIEWS</div>
+            <div class="kpi-value">${totalViews}</div>
+            <div class="kpi-sub">Across ${list.length} food shorts</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">🛒 ORDER / AD CLICKS</div>
+            <div class="kpi-value">${totalAdClicks}</div>
+            <div class="kpi-sub">${ctr}% click-through rate</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">❤️ TOTAL LIKES</div>
+            <div class="kpi-value">${totalLikes}</div>
+            <div class="kpi-sub">Audience engagement</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">🔖 TOTAL SAVES</div>
+            <div class="kpi-value">${totalSaves}</div>
+            <div class="kpi-sub">Added to Cravings</div>
+          </div>
+        </div>
+        <h4 style="font-size:13px; color:#ffd180; margin-bottom:10px;">Per-Short Breakdown</h4>
+        ${rowsHtml}
+      `;
+    }
+
+    function setActiveProfileTab(tabName) {
+      myShortsTab.classList.toggle('active', tabName === 'shorts');
+      savedTab.classList.toggle('active', tabName === 'saved');
+      historyTab.classList.toggle('active', tabName === 'history');
+      analyticsTab.classList.toggle('active', tabName === 'analytics');
+
+      folderBar.classList.toggle('active', tabName === 'saved');
+
+      if (tabName === 'analytics') {
+        videoGrid.style.display = 'none';
+        analyticsPanel.classList.add('active');
+        renderAnalytics(profileData.myVideos);
+      } else {
+        analyticsPanel.classList.remove('active');
+        videoGrid.style.display = 'grid';
+        if (tabName === 'shorts') renderGrid(profileData.myVideos);
+        if (tabName === 'saved') {
+          activeFolder = 'All';
+          renderSavedWithFolders();
+        }
+        if (tabName === 'history') renderGrid(profileData.historyVideos);
+      }
+    }
+
+    myShortsTab.addEventListener('click', () => setActiveProfileTab('shorts'));
+    savedTab.addEventListener('click', () => setActiveProfileTab('saved'));
+    historyTab.addEventListener('click', () => setActiveProfileTab('history'));
+    analyticsTab.addEventListener('click', () => setActiveProfileTab('analytics'));
 
     async function loadProfile() {
       const targetId = userId || 'guest_user_1';
       const res = await fetch(`/api/users/${targetId}/profile`);
       profileData = await res.json();
 
-      document.getElementById('profileName').textContent = `@${profileData.username}`;
-      document.getElementById('avatarLetter').textContent = profileData.username[0].toUpperCase();
-      document.getElementById('profileBio').textContent = profileData.bio;
+      const verifiedBadge = profileData.isVerified
+        ? `<span title="Verified Foodie / Restaurant" style="display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; background:#1da1f2; color:#fff; border-radius:50%; font-size:11px; font-weight:900; margin-left:6px; vertical-align:middle;">✓</span>`
+        : '';
+      document.getElementById('profileName').innerHTML = `@${profileData.username}${verifiedBadge}`;
+      document.getElementById('profileBio').textContent = profileData.bio || 'Exploring delicious food shorts!';
+      document.getElementById('shortsCount').textContent = (profileData.myVideos || []).length;
+      document.getElementById('followersCount').textContent = profileData.followersCount || 0;
+      document.getElementById('followingCount').textContent = profileData.followingCount || 0;
+
+      if (profileData.profilePic) {
+        avatarCircle.innerHTML = `<img src="/stream/${profileData.profilePic}" alt="Profile Photo" />`;
+      } else {
+        avatarCircle.textContent = profileData.username[0].toUpperCase();
+      }
+
+            if (profileData.createdAt) {
+        const joined = new Date(profileData.createdAt);
+        const monthYear = joined.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        document.getElementById('joinedDate').textContent = `📅 Joined ${monthYear}`;
+
+        const daysSinceJoined = (Date.now() - joined.getTime()) / (1000 * 60 * 60 * 24);
+        if (daysSinceJoined <= 30) {
+          document.getElementById('recentBadge').classList.remove('hidden');
+        }
+      }
+
       renderGrid(profileData.myVideos);
     }
-
-    myShortsTab.addEventListener('click', () => {
-      myShortsTab.classList.add('active');
-      savedTab.classList.remove('active');
-      renderGrid(profileData.myVideos);
-    });
-
-    savedTab.addEventListener('click', () => {
-      savedTab.classList.add('active');
-      myShortsTab.classList.remove('active');
-      renderGrid(profileData.savedVideos);
-    });
 
     loadProfile();
   </script>

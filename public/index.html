@@ -8,60 +8,91 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Category Filter Bar -->
-       <!-- Top Feed & Category Filter Bar -->
+    <!-- Top Feed, Search, Stories & Filter Bar -->
     <header class="top-bar">
-      <div style="display:flex; justify-content:center; gap:18px; margin-bottom:10px; font-size:15px; font-weight:700;">
+      <div style="position:relative; display:flex; justify-content:center; align-items:center; gap:14px; margin-bottom:8px; font-size:15px; font-weight:700;">
+        <button id="autoNextBtn" title="Hands-Free Auto-Scroll" style="position:absolute; left:4px; top:-2px; background:rgba(0,0,0,0.55); border:1px solid #333; color:#aaa; padding:5px 9px; border-radius:14px; font-size:11px; font-weight:700; cursor:pointer;">⏭️ Auto: OFF</button>
         <button id="forYouTab" style="background:none; border:none; color:#fff; border-bottom:2px solid #ff5722; padding-bottom:4px; cursor:pointer;">For You</button>
         <button id="followingTab" style="background:none; border:none; color:#888; padding-bottom:4px; cursor:pointer;">Following</button>
+        <button id="activityBtn" title="Activity" style="position:absolute; right:4px; top:-2px; background:rgba(0,0,0,0.55); border:1px solid #333; color:#fff; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+          🤍
+          <span id="activityDot" style="display:none; position:absolute; top:2px; right:2px; width:9px; height:9px; background:#ff2e55; border-radius:50%; border:1.5px solid #000;"></span>
+        </button>
       </div>
-      <input
-  type="search"
-  id="searchInput"
-  placeholder="🔍 Search dish, location, or @chef..."
-  style="width:100%; background:rgba(0,0,0,0.6); border:1px solid #444; border-radius:20px; padding:7px 14px; color:#fff; font-size:13px; margin-bottom:8px;"
-/>
-   <!-- 24-Hour Food Stories Bar -->
-   <div class="stories-bar" id="storiesBar">
-     <label class="story-item add-story-btn">
-       <div class="story-ring add-ring">+</div>
-       <span>Your Story</span>
-       <input type="file" id="storyFileInput" accept="image/*,video/mp4" hidden />
-     </label>
-     <div id="storyList" style="display:flex; gap:12px;"></div>
-   </div>
 
-      <div class="category-pills" id="categoryPills">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="🔍 Search dish, location, or @chef..."
+        style="width:100%; background:rgba(0,0,0,0.6); border:1px solid #444; border-radius:20px; padding:7px 14px; color:#fff; font-size:13px; margin-bottom:8px;"
+      />
+
+      <!-- 24-Hour Food Stories Bar -->
+      <div class="stories-bar" id="storiesBar">
+        <label class="story-item add-story-btn">
+          <div class="story-ring add-ring">+</div>
+          <span>Your Story</span>
+          <input type="file" id="storyFileInput" accept="image/*,video/mp4" hidden />
+        </label>
+        <div id="storyList" style="display:flex; gap:12px;"></div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="category-pills" id="categoryPills" style="margin-bottom:6px;">
         <button class="pill active" data-cat="All">All</button>
         <button class="pill" data-cat="Street Food">Street Food</button>
         <button class="pill" data-cat="Recipes">Recipes</button>
         <button class="pill" data-cat="Desserts">Desserts</button>
         <button class="pill" data-cat="Spicy">Spicy</button>
       </div>
-    </header>
 
+      <!-- Near Me, Dietary (Veg/Non-Veg/Egg) & Budget Pills -->
+      <div class="category-pills" id="extraFilterPills">
+        <button class="pill" id="nearMeBtn">📍 Near Me</button>
+        <button class="pill diet-pill" data-diet="Veg">🟢 Veg</button>
+        <button class="pill diet-pill" data-diet="Non-Veg">🔴 Non-Veg</button>
+        <button class="pill diet-pill" data-diet="Egg">🟡 Egg</button>
+        <button class="pill price-pill" data-price="₹">₹ Budget</button>
+        <button class="pill price-pill" data-price="₹₹">₹₹ Mid</button>
+        <button class="pill price-pill" data-price="₹₹₹">₹₹₹ Fine</button>
+      </div>
+    </header>
 
     <!-- Vertical Snap Video Feed -->
     <main class="video-feed" id="videoFeed"></main>
 
-    <!-- Bottom Navigation -->
-   <nav class="bottom-nav">
-  <a href="/index.html" class="nav-item active">Feed</a>
-  <a href="/messages.html" class="nav-item">Messages</a>
-  <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
-  <a href="/profile.html" class="nav-item">Profile</a>
-</nav>
+    <!-- Notifications Activity Drawer -->
+    <div id="activityDrawer" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; justify-content:center; align-items:flex-end;">
+      <div style="width:100%; max-width:480px; height:72vh; background:#141414; border-top:1px solid #2c2c2c; border-radius:20px 20px 0 0; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid #262626;">
+          <span style="font-weight:700; font-size:16px; color:#fff;">Activity & Notifications</span>
+          <button id="closeActivityBtn" style="background:none; border:none; color:#aaa; font-size:20px; cursor:pointer;">✕</button>
+        </div>
+        <div id="activityList" style="flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:12px;">
+          <p style="color:#888; text-align:center; font-size:13px; margin-top:24px;">Loading activity...</p>
+        </div>
+      </div>
+    </div>
 
-    <!-- Slide-Up Recipe Drawer -->
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="/index.html" class="nav-item active">Feed</a>
+      <a href="/explore.html" class="nav-item">Explore</a>
+      <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
+      <a href="/messages.html" class="nav-item">Messages<span class="nav-unread-badge" id="navUnreadBadge">0</span></a>
+      <a href="/profile.html" class="nav-item">Profile</a>
+    </nav>
+    <!-- Slide-Up Recipe Drawer (With Cook With Me Timer & Shopping List) -->
     <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
     <section class="recipe-drawer" id="recipeDrawer">
       <div class="drawer-header">
-        <h3>Recipe & Details</h3>
+        <h3>Recipe & Cook Timer</h3>
         <button id="closeDrawerBtn">✕</button>
       </div>
       <div class="drawer-body" id="drawerBody"></div>
     </section>
-        <!-- Slide-Up Comment Drawer -->
+
+    <!-- Slide-Up Comment Drawer -->
     <section class="recipe-drawer" id="commentDrawer">
       <div class="drawer-header">
         <h3>Comments</h3>
@@ -84,18 +115,81 @@
         </button>
       </form>
     </section>
+
+    <!-- Slide-Up Share Drawer (Repost, Copy Link & Send Food Short Card in DM) -->
+    <section id="shareDrawer" class="recipe-drawer">
+      <div class="drawer-header">
+        <h3>Share Food Short</h3>
+        <button id="closeShareBtn">✕</button>
+      </div>
+      <div class="drawer-body" style="display:flex; flex-direction:column; gap:10px;">
+        <button id="repostStoryBtn" style="background:var(--ig-gradient); border:none; color:#fff; padding:12px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+          ➕ Repost to My 24h Story
+        </button>
+        <button id="copyLinkBtn" style="background:#2c2c2e; border:1px solid #444; color:#fff; padding:12px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+          🔗 Copy Direct Video Link
+        </button>
+        <div style="border-top:1px solid #2c2c30; padding-top:10px; margin-top:4px;">
+          <div style="font-size:12px; font-weight:700; color:#ffd180; margin-bottom:6px;">📩 Send Reel Card to a Friend in DM</div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="shareDmUserInput" placeholder="Enter @username..." style="flex:1; background:#2c2c2e; border:1px solid #444; border-radius:10px; padding:9px 12px; color:#fff; font-size:13px;" />
+            <button id="sendReelDmBtn" style="background:#ff5722; border:none; color:#fff; padding:0 14px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">Send</button>
+          </div>
+          <div id="recentDmUsersRow" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide-Up Save to Cravings Folder Drawer -->
+    <section id="folderDrawer" class="recipe-drawer">
+      <div class="drawer-header">
+        <h3>Save to Cravings Folder</h3>
+        <button id="closeFolderBtn">✕</button>
+      </div>
+      <div class="drawer-body" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="existingFoldersList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newFolderInput" placeholder="New folder (e.g. Weekend Biryani)..." style="flex:1; background:#2c2c2e; border:1px solid #444; border-radius:10px; padding:10px 12px; color:#fff; font-size:13px;" />
+          <button id="saveToNewFolderBtn" style="background:var(--ig-gradient); border:none; color:#fff; padding:0 16px; border-radius:10px; font-weight:700; cursor:pointer;">Save</button>
+        </div>
+        <button id="quickUnsaveBtn" style="background:#26262a; border:1px solid #444; color:#ff8a80; padding:10px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer;">Remove from Saved Cravings</button>
+      </div>
+    </section>
   </div>
 
-   <!-- Full-Screen Story Viewer -->
- <div id="storyViewer" class="story-viewer hidden">
-   <div class="story-progress-bar"><div id="storyProgressFill" class="story-progress-fill"></div></div>
-   <div class="story-viewer-header">
-     <span id="storyCreatorName" style="font-weight:700;">@chef</span>
-     <button id="closeStoryBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
-   </div>
-   <div id="storyMediaContainer" class="story-media-container"></div>
-   <div id="storyCaptionText" class="story-caption-text"></div>
- </div>
+  <!-- Full-Screen Story Viewer -->
+  <div id="storyViewer" class="story-viewer hidden">
+    <div class="story-progress-bar"><div id="storyProgressFill" class="story-progress-fill"></div></div>
+    <div class="story-viewer-header">
+      <span id="storyCreatorName" style="font-weight:700;">@chef</span>
+      <button id="closeStoryBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+    </div>
+    <div id="storyMediaContainer" class="story-media-container"></div>
+    <div id="storyCaptionText" class="story-caption-text"></div>
+    <div id="storyReplyBar" style="position:absolute; bottom:18px; left:12px; right:12px; z-index:56; display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:center; gap:14px;">
+        <button class="story-react-btn" data-emoji="🔥" style="background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.25); border-radius:50%; width:44px; height:44px; font-size:20px; cursor:pointer;">🔥</button>
+        <button class="story-react-btn" data-emoji="🤤" style="background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.25); border-radius:50%; width:44px; height:44px; font-size:20px; cursor:pointer;">🤤</button>
+        <button class="story-react-btn" data-emoji="❤️" style="background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.25); border-radius:50%; width:44px; height:44px; font-size:20px; cursor:pointer;">❤️</button>
+        <button class="story-react-btn" data-emoji="👏" style="background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.25); border-radius:50%; width:44px; height:44px; font-size:20px; cursor:pointer;">👏</button>
+      </div>
+      <form id="storyReplyForm" style="display:flex; gap:8px;">
+        <input
+          type="text"
+          id="storyReplyInput"
+          placeholder="Send a quick reply to story..."
+          style="flex:1; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.3); border-radius:22px; padding:10px 14px; color:#fff; font-size:13px;"
+        />
+        <button
+          type="submit"
+          style="background:#ff5722; border:none; color:#fff; padding:0 16px; border-radius:22px; font-weight:700; font-size:13px; cursor:pointer;"
+        >
+          Send
+        </button>
+      </form>
+      <div id="storyToast" style="display:none; text-align:center; background:rgba(20,20,20,0.9); color:#ffd180; padding:6px 12px; border-radius:14px; font-size:12px; font-weight:600; align-self:center;"></div>
+    </div>
+  </div>
 
   <script src="/js/feed.js"></script>
 </body>

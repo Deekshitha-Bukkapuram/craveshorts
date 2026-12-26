@@ -6,102 +6,737 @@
   <title>Direct Messages - CraveShorts</title>
   <link rel="stylesheet" href="/css/style.css" />
   <style>
-    .chat-shell { height: calc(100dvh - 56px); display: flex; flex-direction: column; }
-    .chat-top { padding: 12px; border-bottom: 1px solid #222; display: flex; gap: 8px; }
-    .chat-top input { flex: 1; background: #1c1c1e; border: 1px solid #333; border-radius: 10px; padding: 8px 12px; color: #fff; }
-    .chat-top button { background: #ff5722; border: none; color: #fff; padding: 0 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-bubble { max-width: 75%; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
-    .msg-mine { align-self: flex-end; background: #ff5722; color: #fff; }
-    .msg-theirs { align-self: flex-start; background: #262629; color: #fff; }
-    .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #222; }
-    .chat-form input { flex: 1; background: #1c1c1e; border: 1px solid #333; border-radius: 20px; padding: 10px 14px; color: #fff; }
-    .chat-form button { background: #ff5722; border: none; color: #fff; padding: 0 16px; border-radius: 20px; font-weight: 700; cursor: pointer; }
+    .dm-shell {
+      height: calc(100dvh - 56px);
+      display: flex;
+      flex-direction: column;
+      background: #0a0a0c;
+    }
+    .dm-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #111114;
+    }
+    .dm-header h3 {
+      font-size: 16px;
+      background: var(--ig-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .icon-pill-btn {
+      background: #1e1e24;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inbox-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .conv-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: #141418;
+      border: 1px solid #24242a;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .conv-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--ig-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .unread-pill {
+      background: #ff3b30;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 12px;
+    }
+    .chat-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-view.active {
+      display: flex;
+    }
+    .bulk-bar {
+      display: none;
+      background: #1e1519;
+      border-bottom: 1px solid #dc2743;
+      padding: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .bulk-bar.active {
+      display: flex;
+    }
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 86%;
+    }
+    .msg-row.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .msg-row.theirs {
+      align-self: flex-start;
+    }
+    .msg-select-cb {
+      display: none;
+      width: 18px;
+      height: 18px;
+      accent-color: #f58529;
+      flex-shrink: 0;
+    }
+    .select-mode .msg-select-cb {
+      display: inline-block;
+    }
+    .msg-bubble {
+      background: #1e1e24;
+      border: 1px solid #2e2e36;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      position: relative;
+      word-break: break-word;
+    }
+    .msg-row.mine .msg-bubble {
+      background: linear-gradient(135deg, #e6683c, #dc2743);
+      border: none;
+    }
+    .reply-quote {
+      background: rgba(0, 0, 0, 0.32);
+      border-left: 3px solid #ffd180;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #ffe0b2;
+      margin-bottom: 5px;
+    }
+    .msg-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 4px;
+    }
+    .msg-actions-mini {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+    .mini-react-btn {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-radius: 10px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .reply-preview-bar {
+      display: none;
+      background: #1a1a20;
+      border-top: 1px solid #333;
+      padding: 7px 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #ffd180;
+    }
+    .chat-composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px;
+      border-top: 1px solid #222;
+      background: #111114;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <main class="chat-shell">
-      <div class="chat-top">
-        <input type="text" id="recipientInput" placeholder="Enter chef's @username..." />
-        <button id="openChatBtn">Chat</button>
+    <div class="dm-shell">
+      <!-- INBOX LIST VIEW -->
+      <div id="inboxView" class="inbox-view">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="font-size:18px;">💬 Direct Messages</h2>
+          <span id="myUserLabel" style="font-size:12px; color:#ffd180; font-weight:700;"></span>
+        </div>
+
+        <input
+          type="search"
+          id="userSearchInput"
+          placeholder="🔍 Search @username to start a food chat..."
+          style="width:100%; background:#18181d; border:1px solid #333; border-radius:16px; padding:10px 14px; color:#fff; font-size:13px; margin-bottom:10px;"
+        />
+
+        <div id="searchResultsBox" style="margin-bottom:12px;"></div>
+
+        <div style="font-size:12px; font-weight:700; color:#8e8e93; margin-bottom:8px;">RECENT CHATS</div>
+        <div id="conversationsList">
+          <p style="color:#777; text-align:center; padding:30px 10px;">Loading conversations...</p>
+        </div>
       </div>
-      <div class="chat-box" id="chatBox">
-        <p style="text-align:center; color:#888; margin-top:40px;">Enter a username above to start chatting about recipes or food spots!</p>
+
+      <!-- ACTIVE CHAT VIEW -->
+      <div id="chatView" class="chat-view">
+        <div class="dm-header">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="backToInboxBtn" class="icon-pill-btn">←</button>
+            <div>
+              <h3 id="chatPartnerTitle">@friend</h3>
+              <div id="typingSubtitle" style="font-size:11px; color:#ffd180; display:none;">typing...</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:5px;">
+            <button id="toggleSelectBtn" class="icon-pill-btn" title="Select 2+ messages">☑️ Select</button>
+            <button id="clearHistoryBtn" class="icon-pill-btn" title="Clear chat history">🧹 Clear</button>
+            <button id="deleteChatBtn" class="icon-pill-btn" style="color:#ff8a80;" title="Delete entire chat">🗑️</button>
+          </div>
+        </div>
+
+        <!-- Multi-Select Action Toolbar -->
+        <div id="bulkBar" class="bulk-bar">
+          <span id="selectedCountLabel">0 selected</span>
+          <div style="display:flex; gap:6px;">
+            <button id="deleteForMeBtn" class="icon-pill-btn">Delete for Me</button>
+            <button id="unsendSelectedBtn" class="icon-pill-btn" style="background:#dc2743; border:none;">Unsend</button>
+            <button id="cancelSelectBtn" class="icon-pill-btn">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Messages List -->
+        <div id="messagesArea" class="messages-area"></div>
+
+        <!-- Live Typing Bubble -->
+        <div id="typingBubbleRow" style="display:none; padding:0 12px 8px;">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+
+        <!-- Tap-to-Reply Preview Bar -->
+        <div id="replyPreviewBar" class="reply-preview-bar">
+          <span id="replyPreviewText">Replying to...</span>
+          <button id="cancelReplyBtn" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Quick Food Cards Bar (Meetup / Split Bill & Recipe List) -->
+        <div style="display:flex; gap:6px; padding:6px 10px 0; background:#111114; overflow-x:auto;">
+          <button id="sendMeetupBtn" class="icon-pill-btn" style="white-space:nowrap;">📍 Food Meetup / Split Bill</button>
+          <button id="sendRecipeCardBtn" class="icon-pill-btn" style="white-space:nowrap;">🛒 Send Recipe List</button>
+        </div>
+
+        <!-- Message Composer -->
+        <form id="chatForm" class="chat-composer">
+          <label class="icon-pill-btn" style="cursor:pointer; padding:8px 10px;" title="Send food photo">
+            📷
+            <input type="file" id="dmPhotoInput" accept="image/*" hidden />
+          </label>
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Message or crave together..."
+            style="flex:1; background:#1e1e24; border:1px solid #333; border-radius:20px; padding:9px 14px; color:#fff; font-size:13.5px;"
+          />
+          <button
+            type="submit"
+            style="background:var(--ig-gradient); border:none; color:#fff; padding:9px 15px; border-radius:20px; font-weight:700; font-size:13px; cursor:pointer;"
+          >
+            Send
+          </button>
+        </form>
       </div>
-      <form class="chat-form" id="msgForm">
-        <input type="text" id="msgInput" placeholder="Write a message..." required />
-        <button type="submit">Send</button>
-      </form>
-    </main>
+    </div>
 
     <nav class="bottom-nav">
       <a href="/index.html" class="nav-item">Feed</a>
-      <a href="/messages.html" class="nav-item active">Messages</a>
+      <a href="/explore.html" class="nav-item">Explore</a>
       <a href="/upload.html" class="nav-item upload-btn">+ Post</a>
+      <a href="/messages.html" class="nav-item active">Messages</a>
       <a href="/profile.html" class="nav-item">Profile</a>
     </nav>
   </div>
-
   <script>
     const myUsername = localStorage.getItem('username');
-    const recipientInput = document.getElementById('recipientInput');
-    const chatBox = document.getElementById('chatBox');
-    let activeRecipient = '';
-
-    async function loadMessages() {
-      if (!myUsername || !activeRecipient) return;
-      const res = await fetch(`/api/messages/${encodeURIComponent(myUsername)}/${encodeURIComponent(activeRecipient)}`);
-      const msgs = await res.json();
-
-      if (!msgs.length) {
-        chatBox.innerHTML = `<p style="text-align:center;color:#888;">No messages with @${activeRecipient} yet.</p>`;
-        return;
-      }
-
-      chatBox.innerHTML = msgs
-        .map((m) => `<div class="msg-bubble ${m.from === myUsername ? 'msg-mine' : 'msg-theirs'}">${m.text}</div>`)
-        .join('');
-      chatBox.scrollTop = chatBox.scrollHeight;
+    if (!myUsername) {
+      window.location.href = '/auth.html';
     }
 
-    document.getElementById('openChatBtn').addEventListener('click', () => {
-      if (!myUsername) {
-        alert('Please log in on the Profile tab first!');
+    document.getElementById('myUserLabel').textContent = `@${myUsername}`;
+
+    const inboxView = document.getElementById('inboxView');
+    const chatView = document.getElementById('chatView');
+    const conversationsList = document.getElementById('conversationsList');
+    const userSearchInput = document.getElementById('userSearchInput');
+    const searchResultsBox = document.getElementById('searchResultsBox');
+    const chatPartnerTitle = document.getElementById('chatPartnerTitle');
+    const typingSubtitle = document.getElementById('typingSubtitle');
+    const typingBubbleRow = document.getElementById('typingBubbleRow');
+    const messagesArea = document.getElementById('messagesArea');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+
+    let activePartner = null;
+    let pollTimer = null;
+    let isSelectMode = false;
+    let selectedMsgIds = new Set();
+    let activeReplyObj = null;
+    let lastTypingPing = 0;
+
+    async function loadInbox() {
+      try {
+        const res = await fetch(`/api/messages/inbox/${encodeURIComponent(myUsername)}`);
+        const data = await res.json();
+        const convs = data.conversations || [];
+
+        if (!convs.length) {
+          conversationsList.innerHTML =
+            '<p style="color:#777; text-align:center; padding:30px 10px;">No chats yet. Search any @username above to start talking food!</p>';
+          return;
+        }
+
+        conversationsList.innerHTML = convs
+          .map(
+            (c) => `
+            <div class="conv-card" onclick="openChat('${c.partner}')">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                <div class="conv-avatar">${c.partner[0].toUpperCase()}</div>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:14px;">@${c.partner}</div>
+                  <div style="font-size:12px; color:#999; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    ${c.lastText || ''}
+                  </div>
+                </div>
+              </div>
+              ${c.unreadCount > 0 ? `<span class="unread-pill">${c.unreadCount}</span>` : ''}
+            </div>`
+          )
+          .join('');
+      } catch (_) {
+        conversationsList.innerHTML = '<p style="color:#ff5252; text-align:center;">Failed to load inbox.</p>';
+      }
+    }
+
+    userSearchInput.addEventListener('input', async () => {
+      const q = userSearchInput.value.trim().replace(/^@/, '');
+      if (!q) {
+        searchResultsBox.innerHTML = '';
         return;
       }
-      activeRecipient = recipientInput.value.trim().replace(/^@/, '');
-      if (activeRecipient) loadMessages();
+      const res = await fetch(`/api/users/search/${encodeURIComponent(q)}`);
+      const users = await res.json();
+      const filtered = users.filter((u) => u.username !== myUsername);
+
+      searchResultsBox.innerHTML = filtered
+        .map(
+          (u) => `
+          <div class="conv-card" style="border-color:#f58529;" onclick="openChat('${u.username}')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="conv-avatar">${u.username[0].toUpperCase()}</div>
+              <div style="font-weight:700; font-size:14px;">@${u.username} ${u.isVerified ? '✓' : ''}</div>
+            </div>
+            <span style="font-size:11px; color:#ffd180; font-weight:700;">Message ›</span>
+          </div>`
+        )
+        .join('');
     });
 
-    document.getElementById('msgForm').addEventListener('submit', async (e) => {
+    function openChat(partnerUsername) {
+      activePartner = partnerUsername;
+      selectedMsgIds.clear();
+      exitSelectMode();
+      clearReplyQuote();
+
+      chatPartnerTitle.textContent = `@${partnerUsername}`;
+      inboxView.style.display = 'none';
+      chatView.classList.add('active');
+
+      loadMessages(true);
+      clearInterval(pollTimer);
+      pollTimer = setInterval(() => loadMessages(false), 2200);
+    }
+
+    document.getElementById('backToInboxBtn').addEventListener('click', () => {
+      activePartner = null;
+      clearInterval(pollTimer);
+      chatView.classList.remove('active');
+      inboxView.style.display = 'block';
+      loadInbox();
+    });
+
+    function renderBubbleBody(m) {
+      let html = '';
+      if (m.replyTo) {
+        html += `<div class="reply-quote">↩️ <strong>@${m.replyTo.from}</strong>: ${m.replyTo.text}</div>`;
+      }
+
+      if (m.msgType === 'photo' && m.meta && m.meta.filename) {
+        html += `<img src="/stream/${m.meta.filename}" style="max-width:210px; border-radius:10px; display:block; margin-bottom:4px;" />`;
+      } else if (m.msgType === 'video' && m.meta) {
+        html += `
+          <div onclick="window.location.href='/index.html?video=${m.meta.videoId}'" style="background:rgba(0,0,0,0.38); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:8px 10px; cursor:pointer; margin-bottom:4px;">
+            <div style="font-size:11px; font-weight:800; color:#ffd180;">🎬 SHARED FOOD SHORT</div>
+            <div style="font-size:12.5px; font-weight:700; margin-top:2px;">@${m.meta.creatorName || 'chef'}</div>
+            <div style="font-size:11.5px; color:#eee; margin-top:2px;">${(m.meta.caption || 'Tap to watch reel').slice(0, 70)}</div>
+            <div style="font-size:11px; color:#ff8a65; font-weight:700; margin-top:4px;">▶ Watch Now</div>
+          </div>`;
+      } else if (m.msgType === 'recipe' && m.meta) {
+        const itemsHtml = (m.meta.items || []).map((i) => `<li>${i}</li>`).join('');
+        html += `
+          <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:8px 10px; margin-bottom:4px;">
+            <div style="font-size:11px; font-weight:800; color:#ffd180;">🛒 RECIPE / SHOPPING LIST</div>
+            <div style="font-weight:700; margin:3px 0;">${m.meta.title || 'Ingredients'}</div>
+            <ul style="padding-left:16px; font-size:12px;">${itemsHtml}</ul>
+          </div>`;
+      } else if (m.msgType === 'meetup' && m.meta) {
+        const status = m.meta.rsvp || 'Pending';
+        html += `
+          <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.25); border-radius:10px; padding:9px 10px; margin-bottom:4px;">
+            <div style="font-size:11px; font-weight:800; color:#ffd180;">📍 CRAVING MEETUP / SPLIT BILL</div>
+            <div style="font-weight:700; font-size:13px; margin-top:2px;">${m.meta.spot}</div>
+            <div style="font-size:12px; color:#eee;">🕒 ${m.meta.time} • 💸 ${m.meta.split}</div>
+            <div style="font-size:11px; color:#a5d6a7; font-weight:700; margin-top:4px;">Status: ${status}</div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button onclick="rsvpMeetup('${m._id}', 'I\\'m In ✅')" class="mini-react-btn" style="background:#2e7d32;">I'm In ✅</button>
+              <button onclick="rsvpMeetup('${m._id}', 'Pass ❌')" class="mini-react-btn" style="background:#c62828;">Pass ❌</button>
+            </div>
+          </div>`;
+      }
+
+      if (m.text) {
+        html += `<div>${m.text}</div>`;
+      }
+      return html;
+    }
+
+    async function loadMessages(scrollToBottom) {
+      if (!activePartner) return;
+      try {
+        const res = await fetch(`/api/messages/${encodeURIComponent(myUsername)}/${encodeURIComponent(activePartner)}`);
+        const data = await res.json();
+        const msgs = data.messages || [];
+
+        const showTyping = Boolean(data.isPartnerTyping);
+        typingSubtitle.style.display = showTyping ? 'block' : 'none';
+        typingBubbleRow.style.display = showTyping ? 'block' : 'none';
+
+        messagesArea.innerHTML = msgs
+          .map((m, idx) => {
+            const isMine = m.from === myUsername;
+            const isLastMine = isMine && idx === msgs.length - 1;
+            const checkedAttr = selectedMsgIds.has(m._id) ? 'checked' : '';
+            const timeStr = new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const seenTag = isLastMine ? (m.seen ? '✓✓ Seen' : '✓ Sent') : '';
+            const reactsHtml = (m.reactions || []).map((r) => `<span>${r.emoji}</span>`).join('');
+            const safeSnippet = (m.text || m.msgType || 'Message').replace(/'/g, '').slice(0, 40);
+
+            return `
+              <div class="msg-row ${isMine ? 'mine' : 'theirs'}">
+                <input type="checkbox" class="msg-select-cb" ${checkedAttr} onchange="toggleMsgSelect('${m._id}', this.checked)" />
+                <div class="msg-bubble">
+                  ${renderBubbleBody(m)}
+                  <div class="msg-meta-row">
+                    <span>${reactsHtml}</span>
+                    <span>${timeStr}</span>
+                    <span>${seenTag}</span>
+                  </div>
+                  <div class="msg-actions-mini">
+                    <button class="mini-react-btn" onclick="setReplyQuote('${m.from}', '${safeSnippet}')">↩️</button>
+                    <button class="mini-react-btn" onclick="reactMsg('${m._id}', '🤤')">🤤</button>
+                    <button class="mini-react-btn" onclick="reactMsg('${m._id}', '🔥')">🔥</button>
+                    <button class="mini-react-btn" onclick="reactMsg('${m._id}', '❤️')">❤️</button>
+                  </div>
+                </div>
+              </div>`;
+          })
+          .join('');
+
+        if (scrollToBottom) {
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+      } catch (_) {}
+    }
+    // Send text message
+    chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const text = document.getElementById('msgInput').value.trim();
-      if (!myUsername) {
-        alert('Please log in on the Profile tab first!');
+      const text = chatInput.value.trim();
+      if (!activePartner || !text) return;
+
+      chatInput.value = '';
+      const payload = {
+        from: myUsername,
+        to: activePartner,
+        text,
+        msgType: 'text',
+        replyTo: activeReplyObj
+      };
+      clearReplyQuote();
+
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || 'Could not send message');
         return;
       }
-      if (!activeRecipient || !text) return;
+      loadMessages(true);
+    });
+
+    // Live typing status ping
+    chatInput.addEventListener('input', () => {
+      if (!activePartner) return;
+      const now = Date.now();
+      if (now - lastTypingPing > 1800) {
+        lastTypingPing = now;
+        fetch('/api/messages/typing', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: myUsername, to: activePartner })
+        }).catch(() => {});
+      }
+    });
+
+    // Send food photo in DM
+    document.getElementById('dmPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !activePartner) return;
+
+      const upRes = await fetch('/api/messages/photo', {
+        method: 'POST',
+        headers: { 'Content-Type': file.type },
+        body: file
+      });
+      const upData = await upRes.json();
+      e.target.value = '';
+
+      if (upData.filename) {
+        await fetch('/api/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: myUsername,
+            to: activePartner,
+            text: '',
+            msgType: 'photo',
+            meta: { filename: upData.filename },
+            replyTo: activeReplyObj
+          })
+        });
+        clearReplyQuote();
+        loadMessages(true);
+      }
+    });
+
+    // Send Food Meetup / Split Bill Invite Card
+    document.getElementById('sendMeetupBtn').addEventListener('click', async () => {
+      if (!activePartner) return;
+      const spot = prompt('Restaurant or street food spot name:');
+      if (!spot || !spot.trim()) return;
+      const time = prompt('When? (e.g., Tonight 8 PM):', 'Tonight 8 PM') || 'Tonight';
+      const split = prompt('Bill plan? (e.g., Split 50/50, My Treat):', 'Split 50/50') || 'Split Bill';
 
       await fetch('/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: myUsername, to: activeRecipient, text })
+        body: JSON.stringify({
+          from: myUsername,
+          to: activePartner,
+          text: '',
+          msgType: 'meetup',
+          meta: { spot: spot.trim(), time, split, rsvp: 'Pending' }
+        })
       });
-      document.getElementById('msgInput').value = '';
-      loadMessages();
+      loadMessages(true);
     });
 
-    // Auto-open chat if clicked via "✉️ DM" from the video feed
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('to') && myUsername) {
-      activeRecipient = urlParams.get('to');
-      recipientInput.value = activeRecipient;
-      loadMessages();
+    // Send Recipe / Shopping List Card
+    document.getElementById('sendRecipeCardBtn').addEventListener('click', async () => {
+      if (!activePartner) return;
+      const title = prompt('Dish / Recipe title:', 'Weekend Biryani List');
+      if (!title || !title.trim()) return;
+      const rawItems = prompt('Enter ingredients separated by commas (e.g., Basmati rice, Paneer, Ghee):');
+      if (!rawItems || !rawItems.trim()) return;
+      const items = rawItems.split(',').map((s) => s.trim()).filter(Boolean);
+
+      await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: myUsername,
+          to: activePartner,
+          text: '',
+          msgType: 'recipe',
+          meta: { title: title.trim(), items }
+        })
+      });
+      loadMessages(true);
+    });
+
+    // RSVP on Meetup Card
+    async function rsvpMeetup(msgId, status) {
+      await fetch(`/api/messages/${msgId}/rsvp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadMessages(false);
     }
 
-    // Auto-refresh active chat every 3 seconds
-    setInterval(loadMessages, 3000);
+    // Emoji Reaction on DM Bubble
+    async function reactMsg(msgId, emoji) {
+      await fetch(`/api/messages/${msgId}/react`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: myUsername, emoji })
+      });
+      loadMessages(false);
+    }
+
+    // Tap-to-Reply Quote Helpers
+    function setReplyQuote(fromUser, snippet) {
+      activeReplyObj = { from: fromUser, text: snippet };
+      document.getElementById('replyPreviewText').textContent = `Replying to @${fromUser}: "${snippet}"`;
+      document.getElementById('replyPreviewBar').style.display = 'flex';
+      chatInput.focus();
+    }
+
+    function clearReplyQuote() {
+      activeReplyObj = null;
+      document.getElementById('replyPreviewBar').style.display = 'none';
+    }
+
+    document.getElementById('cancelReplyBtn').addEventListener('click', clearReplyQuote);
+
+    // Multi-Select 2+ Messages (Delete for Me or Unsend)
+    function updateSelectedLabel() {
+      document.getElementById('selectedCountLabel').textContent = `${selectedMsgIds.size} selected`;
+    }
+
+    function toggleMsgSelect(msgId, isChecked) {
+      if (isChecked) {
+        selectedMsgIds.add(msgId);
+      } else {
+        selectedMsgIds.delete(msgId);
+      }
+      updateSelectedLabel();
+    }
+
+    function exitSelectMode() {
+      isSelectMode = false;
+      selectedMsgIds.clear();
+      messagesArea.classList.remove('select-mode');
+      document.getElementById('bulkBar').classList.remove('active');
+      updateSelectedLabel();
+    }
+
+    document.getElementById('toggleSelectBtn').addEventListener('click', () => {
+      isSelectMode = !isSelectMode;
+      if (isSelectMode) {
+        messagesArea.classList.add('select-mode');
+        document.getElementById('bulkBar').classList.add('active');
+        updateSelectedLabel();
+      } else {
+        exitSelectMode();
+      }
+    });
+
+    document.getElementById('cancelSelectBtn').addEventListener('click', exitSelectMode);
+
+    async function runBulkAction(action) {
+      if (!selectedMsgIds.size) return alert('Select at least 1 message first.');
+      await fetch('/api/messages/bulk-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messageIds: Array.from(selectedMsgIds),
+          username: myUsername,
+          action
+        })
+      });
+      exitSelectMode();
+      loadMessages(false);
+    }
+
+    document.getElementById('deleteForMeBtn').addEventListener('click', () => runBulkAction('deleteForMe'));
+    document.getElementById('unsendSelectedBtn').addEventListener('click', () => runBulkAction('unsend'));
+
+    // Clear Chat History (keeps user in Inbox)
+    document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+      if (!activePartner) return;
+      if (!confirm(`Clear your chat history with @${activePartner}?`)) return;
+      await fetch('/api/messages/clear-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user1: myUsername, user2: activePartner })
+      });
+      loadMessages(false);
+    });
+
+    // Delete Entire Chat (removes conversation from Inbox)
+    document.getElementById('deleteChatBtn').addEventListener('click', async () => {
+      if (!activePartner) return;
+      if (!confirm(`Delete entire chat with @${activePartner} from your Inbox?`)) return;
+      await fetch('/api/messages/clear-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user1: myUsername, user2: activePartner })
+      });
+      document.getElementById('backToInboxBtn').click();
+    });
+
+    // Auto-open chat if ?to=username is in URL
+    const urlTarget = new URLSearchParams(window.location.search).get('to');
+    if (urlTarget) {
+      openChat(urlTarget.replace(/^@/, ''));
+    } else {
+      loadInbox();
+    }
   </script>
 </body>
 </html>
