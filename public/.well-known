@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.onrender.craveshorts.twa",
+    "sha256_cert_fingerprints": ["E7:5A:B4:53:DB:47:CA:CD:15:B6:FF:3E:FF:AE:1D:8D:7E:ED:87:07:1A:CD:E3:7F:E0:54:96:3A:1E:CC:56:14"]
+  }
+}]
