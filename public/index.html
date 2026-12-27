@@ -17,6 +17,7 @@
         <button id="autoNextBtn" title="Hands-Free Auto-Scroll" style="position:absolute; left:4px; top:-2px; background:rgba(0,0,0,0.55); border:1px solid #333; color:#aaa; padding:5px 9px; border-radius:14px; font-size:11px; font-weight:700; cursor:pointer;">⏭️ Auto: OFF</button>
         <button id="forYouTab" style="background:none; border:none; color:#fff; border-bottom:2px solid #ff5722; padding-bottom:4px; cursor:pointer;">For You</button>
         <button id="followingTab" style="background:none; border:none; color:#888; padding-bottom:4px; cursor:pointer;">Following</button>
+        <button id="installAppBtn" title="Install CraveShorts App" style="display:none; background:linear-gradient(135deg,#ff512f,#dd2476); border:none; color:#fff; padding:4px 10px; border-radius:14px; font-size:11px; font-weight:700; cursor:pointer;">📲 Install</button>
         <button id="activityBtn" title="Activity" style="position:absolute; right:4px; top:-2px; background:rgba(0,0,0,0.55); border:1px solid #333; color:#fff; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
           🤍
           <span id="activityDot" style="display:none; position:absolute; top:2px; right:2px; width:9px; height:9px; background:#ff2e55; border-radius:50%; border:1.5px solid #000;"></span>
@@ -198,6 +199,24 @@
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-block';
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBtn.style.display = 'none';
+        deferredPrompt = null;
+      });
     }
   </script>
 </body>
